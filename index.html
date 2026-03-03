@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feliz Dia das Mulheres</title>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Poppins:wght@300;400;500;600&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 50%, #f9a8d4 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .card-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            width: 100%;
+        }
+
+        .card {
+            background: linear-gradient(135deg, #ffffff 0%, #fdf2f8 100%);
+            border-radius: 30px;
+            padding: 40px 30px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(236, 72, 153, 0.3);
+            border: 2px solid rgba(236, 72, 153, 0.2);
+            text-align: center;
+            position: relative;
+            animation: cardFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes cardFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .titulo {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(32px, 8vw, 48px);
+            font-weight: 900;
+            background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .mensagem { color: #6b21a8; line-height: 1.6; margin: 20px 0; }
+        
+        .messages-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid rgba(236, 72, 153, 0.1);
+        }
+
+        .message-input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 2px solid #f9a8d4;
+            border-radius: 10px;
+            outline: none;
+        }
+
+        .message-card {
+            background: white;
+            border-left: 5px solid #ec4899;
+            padding: 15px;
+            margin-bottom: 15px;
+            text-align: left;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .save-btn {
+            background: #ec4899;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .save-btn:hover { background: #db2777; transform: scale(1.05); }
+
+        .delete-btn { color: #be185d; font-size: 12px; cursor: pointer; text-decoration: underline; }
+        
+        .copy-feedback {
+            position: fixed; bottom: 20px; right: 20px;
+            background: #ec4899; color: white; padding: 10px 20px;
+            border-radius: 8px; z-index: 100; animation: slideIn 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <div class="card-container">
+        <div class="card">
+            <h1 class="titulo">Feliz Dia das Mulheres</h1>
+            <p style="color: #be185d; font-weight: 500;">8 de Março 🌸</p>
+            
+            <p class="mensagem">Celebrando toda a força, coragem e beleza das mulheres incríveis que deixam o mundo mais colorido e especial.</p>
+            
+            <div class="messages-section">
+                <h2 style="color: #ec4899; font-weight: 700; margin-bottom: 15px;">Deixe um recado:</h2>
+                <div class="message-form">
+                    <input type="text" id="userName" class="message-input" placeholder="Seu nome">
+                    <textarea id="userMsg" class="message-input" placeholder="Sua mensagem de carinho..."></textarea>
+                    <button onclick="saveMessage()" class="save-btn">Enviar Mensagem ✨</button>
+                </div>
+
+                <div id="messageList" class="mt-8">
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'mensagens_dia_mulher';
+
+        // Carregar mensagens ao iniciar
+        window.onload = () => {
+            renderMessages();
+        };
+
+        function saveMessage() {
+            const name = document.getElementById('userName').value.trim();
+            const text = document.getElementById('userMsg').value.trim();
+
+            if (!text) {
+                alert("Por favor, escreva uma mensagem!");
+                return;
+            }
+
+            const newMessage = {
+                id: Date.now(),
+                nome: name || "Anônima",
+                texto: text,
+                data: new Date().toLocaleDateString('pt-BR')
+            };
+
+            // Pegar as existentes ou criar array vazio
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            saved.unshift(newMessage); // Adiciona no topo
+            
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+            
+            // Limpar campos e atualizar lista
+            document.getElementById('userName').value = '';
+            document.getElementById('userMsg').value = '';
+            renderMessages();
+            showFeedback("Mensagem salva com carinho! ❤️");
+        }
+
+        function renderMessages() {
+            const container = document.getElementById('messageList');
+            const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            
+            if (saved.length === 0) {
+                container.innerHTML = '<p style="color: #be185d; font-style: italic;">Seja a primeira a deixar uma mensagem!</p>';
+                return;
+            }
+
+            container.innerHTML = saved.map(msg => `
+                <div class="message-card">
+                    <div style="font-weight: 600; color: #ec4899; font-size: 14px;">${msg.nome} - <span style="font-weight: 300; color: #999;">${msg.data}</span></div>
+                    <div style="color: #6b21a8; margin: 5px 0;">${msg.texto}</div>
+                    <span class="delete-btn" onclick="deleteMsg(${msg.id})">Remover</span>
+                </div>
+            `).join('');
+        }
+
+        function deleteMsg(id) {
+            let saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            saved = saved.filter(m => m.id !== id);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+            renderMessages();
+        }
+
+        function showFeedback(text) {
+            const div = document.createElement('div');
+            div.className = 'copy-feedback';
+            div.textContent = text;
+            document.body.appendChild(div);
+            setTimeout(() => div.remove(), 3000);
+        }
+    </script>
+</body>
+</html>
